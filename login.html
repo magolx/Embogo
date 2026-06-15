@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FizzPop Distribution — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <div class="login-shell">
+    <aside class="login-aside">
+      <div class="brand-mark">Fizz<span>Pop</span> Distribution</div>
+      <div class="aside-quote">
+        <div class="tally">Field Sales Ledger</div>
+        <h2>Every carton, every shilling, accounted for — from the field straight to the office.</h2>
+      </div>
+      <div style="font-size:13px; opacity:0.6;">© 2026 FizzPop Distribution Co.</div>
+    </aside>
+
+    <main class="login-main">
+      <div class="login-card">
+        <div class="eyebrow">Sign in</div>
+        <h1>Welcome back</h1>
+        <p class="sub">Choose your role and enter your login details to continue.</p>
+
+        <div class="role-toggle">
+          <button type="button" class="active" data-role="salesperson">Sales Person</button>
+          <button type="button" data-role="admin">Admin / Manager</button>
+        </div>
+
+        <div class="error-msg" id="errorMsg">Incorrect username or password for this role.</div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+
+        <div class="demo-hint" id="demoHint"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    let selectedRole = "salesperson";
+    const roleButtons = document.querySelectorAll(".role-toggle button");
+    const demoHint = document.getElementById("demoHint");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const hints = {
+      salesperson: "Demo login — Username: moses or ritah · Password: sales123",
+      admin: "Demo login — Username: admin · Password: admin123",
+    };
+
+    function updateHint() {
+      demoHint.textContent = hints[selectedRole];
+    }
+    updateHint();
+
+    roleButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        roleButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedRole = btn.dataset.role;
+        errorMsg.classList.remove("show");
+        updateHint();
+      });
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      const user = login(username, password, selectedRole);
+      if (!user) {
+        errorMsg.classList.add("show");
+        return;
+      }
+
+      if (user.role === "admin") {
+        window.location.href = "admin/dashboard.html";
+      } else {
+        window.location.href = "sales/dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>

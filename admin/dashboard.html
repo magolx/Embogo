@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FizzPop — Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body>
+    <div class="mobile-bar">
+      <div class="brand-mark">
+        Fizz<span style="color: var(--crate)">Pop</span>
+      </div>
+      <button id="menuToggle">Menu</button>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand-mark">
+          Fizz<span style="color: var(--crate)">Pop</span>
+        </div>
+        <nav>
+          <span class="nav-link active">All Submissions</span>
+          <span class="nav-link" id="navCustomers">Customer Balances</span>
+          <span class="nav-link" id="navReset">Reset Demo Data</span>
+        </nav>
+        <div class="user-box">
+          <div class="name" id="userName">—</div>
+          <div class="role-tag">Admin / Manager</div>
+          <a class="logout-link" id="logoutBtn">Log out</a>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <div class="eyebrow">Office Dashboard</div>
+            <h1>Sales submissions</h1>
+          </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stat-row" id="statRow"></div>
+
+        <!-- TABLE -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>All entries</h2>
+              <div class="panel-sub">
+                Everything submitted by sales staff. Edit or remove any entry,
+                or print a receipt.
+              </div>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <select id="filterSalesperson">
+              <option value="">All sales staff</option>
+            </select>
+            <select id="filterCustomer">
+              <option value="">All customers</option>
+            </select>
+            <select id="filterPayment">
+              <option value="">All payment types</option>
+              <option value="cash">Cash</option>
+              <option value="credit">Credit</option>
+              <option value="partial">Partial</option>
+            </select>
+            <input type="date" id="filterDate" />
+            <div class="spacer"></div>
+            <button class="btn secondary small" id="clearFilters">
+              Clear filters
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Sales Person</th>
+                  <th>Customer</th>
+                  <th>Issued</th>
+                  <th>Sold</th>
+                  <th>Returned</th>
+                  <th>Check</th>
+                  <th>Price/Ctn</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Received</th>
+                  <th>Balance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyState" style="display: none">
+            <div class="glyph">—</div>
+            <p>No entries match your filters.</p>
+          </div>
+        </div>
+
+        <!-- CUSTOMER BALANCES -->
+        <div class="panel" id="balancesPanel">
+          <div class="panel-header">
+            <div>
+              <h2>Outstanding credit by customer</h2>
+              <div class="panel-sub">
+                Total balance owed across all entries, per customer.
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Location</th>
+                  <th># Entries</th>
+                  <th>Total Sold (Cartons)</th>
+                  <th>Total Owed</th>
+                </tr>
+              </thead>
+              <tbody id="balancesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-backdrop" id="editModalBackdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Edit entry #<span id="editRecordId"></span></h3>
+          <button id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="editForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="editDate">Date</label>
+                <input type="date" id="editDate" required />
+              </div>
+              <div class="field">
+                <label for="editCustomer">Customer</label>
+                <select id="editCustomer" required></select>
+              </div>
+              <div class="field">
+                <label for="editIssued">Cartons issued</label>
+                <input type="number" id="editIssued" min="0" required />
+              </div>
+              <div class="field">
+                <label for="editSold">Cartons sold</label>
+                <input type="number" id="editSold" min="0" required />
+              </div>
+              <div class="field">
+                <label for="editReturned">Cartons returned</label>
+                <input type="number" id="editReturned" min="0" required />
+              </div>
+              <div class="field">
+                <label for="editPrice">Price per carton (UGX)</label>
+                <input
+                  type="number"
+                  id="editPrice"
+                  min="0"
+                  step="500"
+                  required
+                />
+              </div>
+              <div class="field full">
+                <label for="editPaymentType">Payment type</label>
+                <select id="editPaymentType">
+                  <option value="cash">Full Cash</option>
+                  <option value="credit">Full Credit</option>
+                  <option value="partial">Part Payment</option>
+                </select>
+              </div>
+              <div class="field" id="editAmountPaidField">
+                <label for="editAmountPaid">Amount received (UGX)</label>
+                <input type="number" id="editAmountPaid" min="0" step="1000" />
+              </div>
+              <div class="field full">
+                <label for="editNotes">Notes</label>
+                <input type="text" id="editNotes" />
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn secondary" id="cancelEdit">Cancel</button>
+          <button class="btn primary" id="saveEdit">Save changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE CONFIRM MODAL -->
+    <div class="modal-backdrop" id="deleteModalBackdrop">
+      <div class="modal" style="max-width: 420px">
+        <div class="modal-header">
+          <h3>Delete entry?</h3>
+          <button id="closeDeleteModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>
+            This will permanently remove entry #<strong
+              id="deleteRecordId"
+            ></strong>
+            from the records. This cannot be undone.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn secondary" id="cancelDelete">Cancel</button>
+          <button class="btn danger" id="confirmDelete">Delete entry</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/js/data.js"></script>
+    <script>
+      const session = requireRole("admin");
+      if (session) {
+        document.getElementById("userName").textContent = session.full_name;
+      }
+
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+
+      document.getElementById("menuToggle").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+
+      document.getElementById("navCustomers").addEventListener("click", () => {
+        document
+          .getElementById("balancesPanel")
+          .scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("navReset").addEventListener("click", () => {
+        if (
+          confirm("Reset all demo data back to the original sample records?")
+        ) {
+          resetDB();
+          showToast("Demo data reset.");
+          init();
+        }
+      });
+
+      let editingId = null;
+      let deletingId = null;
+
+      function init() {
+        populateFilterOptions();
+        renderStats();
+        renderTable();
+        renderBalances();
+      }
+
+      // ---- Filter dropdown population ----
+      function populateFilterOptions() {
+        const db = loadDB();
+
+        const spSelect = document.getElementById("filterSalesperson");
+        spSelect.innerHTML = '<option value="">All sales staff</option>';
+        db.users
+          .filter((u) => u.role === "salesperson")
+          .forEach((u) => {
+            const opt = document.createElement("option");
+            opt.value = u.id;
+            opt.textContent = u.full_name;
+            spSelect.appendChild(opt);
+          });
+
+        const custSelect = document.getElementById("filterCustomer");
+        custSelect.innerHTML = '<option value="">All customers</option>';
+        db.customers
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.id;
+            opt.textContent = c.name;
+            custSelect.appendChild(opt);
+          });
+      }
+
+      // ---- Stats ----
+      function renderStats() {
+        const db = loadDB();
+        const records = db.records;
+
+        let totalCash = 0,
+          totalCredit = 0,
+          totalSoldCartons = 0,
+          totalReturned = 0;
+
+        records.forEach((r) => {
+          const { total_amount, balance } = computeTotals(r);
+          totalSoldCartons += r.cartons_sold;
+          totalReturned += r.cartons_returned;
+          totalCash += r.amount_paid || 0;
+          totalCredit += balance > 0 ? balance : 0;
+        });
+
+        const statRow = document.getElementById("statRow");
+        statRow.innerHTML = `
+        <div class="stat-card">
+          <div class="label">Total Entries</div>
+          <div class="value">${records.length}</div>
+          <div class="sub">Across all sales staff</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Cartons Sold</div>
+          <div class="value soda">${totalSoldCartons}</div>
+          <div class="sub">${totalReturned} cartons returned</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Cash Collected</div>
+          <div class="value crate">${formatUGX(totalCash)}</div>
+          <div class="sub">From all entries</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Outstanding Credit</div>
+          <div class="value danger">${formatUGX(totalCredit)}</div>
+          <div class="sub">Owed by customers</div>
+        </div>
+      `;
+      }
+
+      // ---- Filters ----
+      document
+        .getElementById("filterSalesperson")
+        .addEventListener("change", renderTable);
+      document
+        .getElementById("filterCustomer")
+        .addEventListener("change", renderTable);
+      document
+        .getElementById("filterPayment")
+        .addEventListener("change", renderTable);
+      document
+        .getElementById("filterDate")
+        .addEventListener("change", renderTable);
+      document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("filterSalesperson").value = "";
+        document.getElementById("filterCustomer").value = "";
+        document.getElementById("filterPayment").value = "";
+        document.getElementById("filterDate").value = "";
+        renderTable();
+      });
+
+      // ---- Render main table ----
+      function renderTable() {
+        const db = loadDB();
+        const spFilter = document.getElementById("filterSalesperson").value;
+        const custFilter = document.getElementById("filterCustomer").value;
+        const payFilter = document.getElementById("filterPayment").value;
+        const dateFilter = document.getElementById("filterDate").value;
+
+        let records = db.records
+          .slice()
+          .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+
+        if (spFilter)
+          records = records.filter(
+            (r) => r.salesperson_id === Number(spFilter),
+          );
+        if (custFilter)
+          records = records.filter((r) => r.customer_id === Number(custFilter));
+        if (payFilter)
+          records = records.filter((r) => r.payment_type === payFilter);
+        if (dateFilter) records = records.filter((r) => r.date === dateFilter);
+
+        const tbody = document.getElementById("recordsBody");
+        const emptyState = document.getElementById("emptyState");
+        tbody.innerHTML = "";
+
+        if (records.length === 0) {
+          emptyState.style.display = "block";
+          return;
+        }
+        emptyState.style.display = "none";
+
+        records.forEach((r) => {
+          const { total_amount, balance, unaccounted } = computeTotals(r);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td>${formatDate(r.date)}</td>
+          <td>${getSalespersonName(db, r.salesperson_id)}</td>
+          <td>${getCustomerName(db, r.customer_id)}</td>
+          <td class="num">${r.cartons_issued}</td>
+          <td class="num">${r.cartons_sold}</td>
+          <td class="num">${r.cartons_returned}</td>
+          <td class="num" style="color: ${unaccounted === 0 ? "var(--soda-dark)" : "var(--danger)"}">${unaccounted}</td>
+          <td class="num">${formatUGX(r.unit_price)}</td>
+          <td class="num">${formatUGX(total_amount)}</td>
+          <td>${paymentBadge(r.payment_type)}</td>
+          <td class="num">${formatUGX(r.amount_paid)}</td>
+          <td class="num">${formatUGX(balance)}</td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" data-action="receipt" data-id="${r.id}">Receipt</button>
+              <button class="icon-btn" data-action="edit" data-id="${r.id}">Edit</button>
+              <button class="icon-btn danger" data-action="delete" data-id="${r.id}">Delete</button>
+            </div>
+          </td>
+        `;
+          tbody.appendChild(tr);
+        });
+
+        // Bind action buttons
+        tbody
+          .querySelectorAll('[data-action="edit"]')
+          .forEach((btn) =>
+            btn.addEventListener("click", () =>
+              openEditModal(Number(btn.dataset.id)),
+            ),
+          );
+        tbody
+          .querySelectorAll('[data-action="delete"]')
+          .forEach((btn) =>
+            btn.addEventListener("click", () =>
+              openDeleteModal(Number(btn.dataset.id)),
+            ),
+          );
+        tbody.querySelectorAll('[data-action="receipt"]').forEach((btn) =>
+          btn.addEventListener("click", () => {
+            window.location.href = "receipt.html?id=" + btn.dataset.id;
+          }),
+        );
+      }
+
+      // ---- Customer balances ----
+      function renderBalances() {
+        const db = loadDB();
+        const tbody = document.getElementById("balancesBody");
+        tbody.innerHTML = "";
+
+        db.customers.forEach((c) => {
+          const recs = db.records.filter((r) => r.customer_id === c.id);
+          if (recs.length === 0) return;
+
+          let totalSold = 0,
+            totalOwed = 0;
+          recs.forEach((r) => {
+            const { balance } = computeTotals(r);
+            totalSold += r.cartons_sold;
+            totalOwed += balance > 0 ? balance : 0;
+          });
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td>${c.name}</td>
+          <td class="text-muted">${c.location}</td>
+          <td class="num">${recs.length}</td>
+          <td class="num">${totalSold}</td>
+          <td class="num" style="color: ${totalOwed > 0 ? "var(--danger)" : "var(--soda-dark)"}">${formatUGX(totalOwed)}</td>
+        `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ============================================================
+      // EDIT MODAL
+      // ============================================================
+      const editBackdrop = document.getElementById("editModalBackdrop");
+
+      function openEditModal(id) {
+        const db = loadDB();
+        const record = db.records.find((r) => r.id === id);
+        if (!record) return;
+
+        editingId = id;
+        document.getElementById("editRecordId").textContent = id;
+        document.getElementById("editDate").value = record.date;
+
+        const custSelect = document.getElementById("editCustomer");
+        custSelect.innerHTML = "";
+        db.customers
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.id;
+            opt.textContent = c.name;
+            if (c.id === record.customer_id) opt.selected = true;
+            custSelect.appendChild(opt);
+          });
+
+        document.getElementById("editIssued").value = record.cartons_issued;
+        document.getElementById("editSold").value = record.cartons_sold;
+        document.getElementById("editReturned").value = record.cartons_returned;
+        document.getElementById("editPrice").value = record.unit_price;
+        document.getElementById("editPaymentType").value = record.payment_type;
+        document.getElementById("editAmountPaid").value = record.amount_paid;
+        document.getElementById("editNotes").value = record.notes || "";
+
+        toggleEditAmountField();
+        editBackdrop.classList.add("open");
+      }
+
+      function toggleEditAmountField() {
+        const type = document.getElementById("editPaymentType").value;
+        document.getElementById("editAmountPaidField").style.display =
+          type === "credit" ? "none" : "block";
+      }
+      document
+        .getElementById("editPaymentType")
+        .addEventListener("change", toggleEditAmountField);
+
+      function closeEditModal() {
+        editBackdrop.classList.remove("open");
+        editingId = null;
+      }
+
+      document
+        .getElementById("closeModal")
+        .addEventListener("click", closeEditModal);
+      document
+        .getElementById("cancelEdit")
+        .addEventListener("click", closeEditModal);
+      editBackdrop.addEventListener("click", (e) => {
+        if (e.target === editBackdrop) closeEditModal();
+      });
+
+      document.getElementById("saveEdit").addEventListener("click", () => {
+        const db = loadDB();
+        const record = db.records.find((r) => r.id === editingId);
+        if (!record) return;
+
+        record.date = document.getElementById("editDate").value;
+        record.customer_id = Number(
+          document.getElementById("editCustomer").value,
+        );
+        record.cartons_issued =
+          Number(document.getElementById("editIssued").value) || 0;
+        record.cartons_sold =
+          Number(document.getElementById("editSold").value) || 0;
+        record.cartons_returned =
+          Number(document.getElementById("editReturned").value) || 0;
+        record.unit_price =
+          Number(document.getElementById("editPrice").value) || 0;
+        record.payment_type = document.getElementById("editPaymentType").value;
+
+        if (record.payment_type === "cash") {
+          record.amount_paid = record.cartons_sold * record.unit_price;
+        } else if (record.payment_type === "credit") {
+          record.amount_paid = 0;
+        } else {
+          record.amount_paid =
+            Number(document.getElementById("editAmountPaid").value) || 0;
+        }
+
+        record.notes = document.getElementById("editNotes").value.trim();
+
+        saveDB(db);
+        closeEditModal();
+        showToast("Entry #" + record.id + " updated.");
+        init();
+      });
+
+      // ============================================================
+      // DELETE MODAL
+      // ============================================================
+      const deleteBackdrop = document.getElementById("deleteModalBackdrop");
+
+      function openDeleteModal(id) {
+        deletingId = id;
+        document.getElementById("deleteRecordId").textContent = id;
+        deleteBackdrop.classList.add("open");
+      }
+      function closeDeleteModal() {
+        deleteBackdrop.classList.remove("open");
+        deletingId = null;
+      }
+      document
+        .getElementById("closeDeleteModal")
+        .addEventListener("click", closeDeleteModal);
+      document
+        .getElementById("cancelDelete")
+        .addEventListener("click", closeDeleteModal);
+      deleteBackdrop.addEventListener("click", (e) => {
+        if (e.target === deleteBackdrop) closeDeleteModal();
+      });
+
+      document.getElementById("confirmDelete").addEventListener("click", () => {
+        const db = loadDB();
+        db.records = db.records.filter((r) => r.id !== deletingId);
+        saveDB(db);
+        showToast("Entry #" + deletingId + " deleted.");
+        closeDeleteModal();
+        init();
+      });
+
+      init();
+    </script>
+  </body>
+</html>
